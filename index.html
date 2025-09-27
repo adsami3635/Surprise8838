@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Happy Birthday Ali! — Adventure</title>
+<style>
+  :root{
+    --bg1:#0f1724;
+    --bg2:#1f2a44;
+    --accent:#ff6b81;
+    --accent2:#ffd166;
+    --glass: rgba(255,255,255,0.06);
+    --card: rgba(255,255,255,0.06);
+  }
+  html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+  body{
+    background: radial-gradient(circle at 10% 10%, #0b3b2e 0%, rgba(11,59,46,0) 30%),
+                linear-gradient(135deg,#071428 0%, #0b2b48 45%, #1b3b6a 100%);
+    color:#fff; overflow:hidden;
+  }
+
+  /* Animated star background */
+  .stars {position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.35;}
+  .stars:after, .stars:before{content:"";position:absolute;inset:0;background-image:
+    radial-gradient(#fff 1px, transparent 1px), radial-gradient(#fff 1px, transparent 1px);
+    background-size: 150px 150px, 90px 90px; mix-blend-mode:screen;opacity:0.6;}
+  header{position:relative;z-index:3;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;}
+  .brand{display:flex;gap:14px;align-items:center}
+  .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#ff9aa2);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,0.4)}
+  h1.title{margin:0;font-size:1.2rem;letter-spacing:0.6px}
+
+  /* Main App viewport */
+  .app{
+    position:relative;z-index:2;height:calc(100% - 92px);display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .card{
+    width:100%;max-width:980px;height:calc(100% - 60px);background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+    border-radius:18px;padding:24px;box-shadow: 0 20px 50px rgba(2,6,23,0.6);backdrop-filter: blur(6px);overflow:hidden;position:relative;
+    display:flex;flex-direction:column;
+  }
+
+  /* Page sections (simulated pages in single file) */
+  .page {position:absolute;inset:24px;border-radius:12px;padding:28px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;}
+  .page.active{display:flex}
+  .page h2{margin:0;font-size:1.6rem;letter-spacing:0.2px}
+  .sub{opacity:0.9}
+
+  .controls{display:flex;gap:12px;align-items:center}
+  button.primary{background:linear-gradient(90deg,var(--accent),#ff8aa2);border:none;padding:12px 18px;border-radius:12px;color:#fff;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(255,105,135,0.12)}
+  button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.08);padding:10px 14px;border-radius:10px;color:#fff;cursor:pointer}
+  button.small{padding:8px 12px;font-size:0.95rem}
+
+  /* Countdown */
+  .countdown{font-size:2rem;font-weight:700;letter-spacing:0.6px;padding:12px 18px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));box-shadow:0 6px 20px rgba(2,6,23,0.6)}
+
+  /* Balloon game */
+  .balloon-area{position:relative; width:100%; height:320px; background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02)); border-radius:10px; overflow:hidden}
+  .balloon{position:absolute;width:60px;height:80px;border-radius:60% 60% 55% 55%;display:flex;align-items:flex-start;justify-content:center;cursor:pointer;transform-origin:center bottom;transition:transform .12s}
+  .balloon:active{transform:scale(.95) translateY(6px)}
+  .string{width:2px;height:70px;background:linear-gradient(#fff3,#fff0);position:absolute;bottom:-60px;left:50%;transform:translateX(-50%);border-radius:2px;opacity:0.7}
+
+  /* Pop animation */
+  .pop {
+    animation: popAnim .5s forwards;
+  }
+  @keyframes popAnim {
+    0%{transform: scale(1);}
+    100%{transform: scale(0);opacity:0}
+  }
+
+  /* Fake 404 page */
+  .fake404{font-family:monospace;color:#ffd7b5}
+  .hidden-hint{opacity:0.02;font-size:0.9rem;margin-top:18px;cursor:pointer}
+  .reveal-btn{display:none;padding:10px 14px;border-radius:10px;background:#ffe3b3;color:#333;font-weight:700}
+
+  /* Carousel */
+  .carousel{width:100%;max-width:760px;height:320px;border-radius:12px;overflow:hidden;position:relative;background:linear-gradient(90deg,#0b2436,#102b48)}
+  .carousel .slides{display:flex;transition:transform .5s ease}
+  .slide{min-width:100%;display:flex;align-items:center;justify-content:center;gap:12px;flex-direction:column;padding:18px}
+  .slide .img-placeholder{width:220px;height:220px;border-radius:12px;background:linear-gradient(135deg,#ffffff11,#ffffff07);display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.9rem;border:1px dashed rgba(255,255,255,0.05)}
+  .carousel-controls{display:flex;gap:10px;margin-top:12px}
+
+  /* Riddle */
+  .riddle-box{max-width:640px;text-align:center}
+  input[type="text"]{padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#fff;outline:none;width:220px}
+
+  /* Final */
+  .final-card{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .wish{font-size:1.25rem;font-weight:700}
+  .small-muted{opacity:0.85;font-size:0.95rem}
+
+  /* Footer navigation */
+  .footer{position:absolute;left:28px;right:28px;bottom:22px;display:flex;justify-content:space-between;align-items:center;z-index:4}
+  .progress{display:flex;gap:6px;align-items:center}
+  .dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,0.06)}
+  .dot.active{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .skip{opacity:0.9}
+
+  /* Responsive */
+  @media (max-width:720px){
+    .card{padding:16px}
+    .page{inset:16px}
+    .balloon-area{height:220px}
+    .carousel{height:220px}
+  }
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<header>
+  <div class="brand">
+    <div class="logo">A</div>
+    <div>
+      <h1 class="title">Happy Birthday, <strong>Ali</strong>!</h1>
+      <div style="font-size:0.85rem;opacity:0.9">An interactive surprise adventure</div>
+    </div>
+  </div>
+  <div class="controls">
+    <button class="ghost small" id="muteBtn">🔊 Music On</button>
+    <button class="ghost small" id="restartBtn" title="Restart the whole adventure">Restart</button>
+  </div>
+</header>
+
+<main class="app">
+  <div class="card">
+    <!-- PAGE 1: Welcome & Countdown -->
+    <section id="page1" class="page active" role="region" aria-label="Welcome">
+      <h2>Welcome, Ali — Ready for your surprise?</h2>
+      <div class="sub">A little adventure with pranks, games and a sweet finale 🎁</div>
+      <div class="countdown" id="countdownText">Calculating...</div>
+      <div style="display:flex;gap:12px;margin-top:16px">
+        <button class="primary" id="startAdventure">Start the Adventure 🎉</button>
+        <button class="ghost" id="skipToPrank">Skip Intro</button>
+      </div>
+    </section>
+
+    <!-- PAGE 2: Prank Start -->
+    <section id="page2" class="page" role="region" aria-label="Prank">
+      <h2 id="prankTitle">Hmm... Something's odd 🤨</h2>
+      <div class="sub" id="prankText">Loading...</div>
+      <div style="display:flex;gap:12px;margin-top:12px">
+        <button class="primary" id="prankContinue">Continue</button>
+      </div>
+    </section>
+
+    <!-- PAGE 3: Balloon pop mini-game -->
+    <section id="page3" class="page" role="region" aria-label="Balloon game">
+      <h2>Pop the Balloons 🎈</h2>
+      <div class="sub">Pop <strong id="toPop">5</strong> balloons to reveal the next clue</div>
+      <div class="balloon-area" id="balloonArea" aria-hidden="false"></div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="ghost" id="resetBalloons">Reset Balloons</button>
+      </div>
+    </section>
+
+    <!-- PAGE 4: Fake 404 Error -->
+    <section id="page4" class="page" role="region" aria-label="Fake error">
+      <div class="fake404">
+        <h2>404 — Page Not Found</h2>
+        <div class="sub">It seems like the secret page couldn't be found.</div>
+        <div class="hidden-hint" id="fakeHint">scroll or tap here to search deeper...</div>
+        <button class="reveal-btn" id="revealContinue">I found it! Continue</button>
+      </div>
+    </section>
+
+    <!-- PAGE 5: Photo Carousel (user can upload) -->
+    <section id="page5" class="page" role="region" aria-label="Photos">
+      <h2>Memory Lane</h2>
+      <div class="sub">Upload a few photos to show memories (or use placeholders)</div>
+      <div class="carousel" id="carousel">
+        <div class="slides" id="slides">
+          <div class="slide">
+            <div class="img-placeholder">No photo<br>Upload one below</div>
+            <div class="caption small-muted">Click upload to add a personal picture</div>
+          </div>
+          <div class="slide">
+            <div class="img-placeholder">No photo</div>
+            <div class="caption small-muted">Slide 2</div>
+          </div>
+          <div class="slide">
+            <div class="img-placeholder">No photo</div>
+            <div class="caption small-muted">Slide 3</div>
+          </div>
+        </div>
+      </div>
+      <div class="carousel-controls">
+        <input type="file" id="photoInput" accept="image/*" multiple />
+        <button class="ghost" id="prevSlide">Prev</button>
+        <button class="ghost" id="nextSlide">Next</button>
+        <button class="primary" id="toPuzzle">Done</button>
+      </div>
+    </section>
+
+    <!-- PAGE 6: Puzzle / Riddle -->
+    <section id="page6" class="page" role="region" aria-label="Riddle">
+      <h2>Riddle for Ali 🧩</h2>
+      <div class="riddle-box">
+        <div class="sub" style="margin-bottom:16px">"Main bina mooh ke bolta hoon, bina kaan ke sunta hoon, bina pair ke chalta hoon. Main kya hoon?"</div>
+        <input id="riddleInput" type="text" placeholder="Type your answer..." />
+        <div style="margin-top:12px;display:flex;gap:12px;justify-content:center">
+          <button class="primary" id="checkRiddle">Check Answer</button>
+          <button class="ghost" id="hintBtn">Hint</button>
+        </div>
+        <div style="margin-top:12px" id="riddleFeedback"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 7: Final Surprise -->
+    <section id="page7" class="page" role="region" aria-label="Final">
+      <div class="final-card">
+        <h2>Surprise! 🎆</h2>
+        <div class="wish">Happy Birthday, <strong>Ali</strong>! 🥳</div>
+        <div class="sub">May your life be full of joy, success, love and endless adventures.</div>
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="primary" id="celebrateAgain">Celebrate Again</button>
+          <button class="ghost" id="downloadCard">Save Greeting</button>
+        </div>
+      </div>
+      <canvas id="finalCanvas" style="position:absolute;inset:0;pointer-events:none;"></canvas>
+    </section>
+
+    <div class="footer">
+      <div class="progress" id="progressDots">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+      <div class="skip">Tip: Use <strong>Restart</strong> to view again</div>
+    </div>
+  </div>
+</main>
+
+<!-- Minimal audio (tiny beep using WebAudio will be used) -->
+<script>
+/* -------------------------
+  Configuration (change if needed)
+   - targetDate: birthday date (year, monthIndex (0-based), day)
+   - name is set to "Ali" across the page
+----------------------------*/
+const targetDate = new Date(2025, 9, 5, 0, 0, 0); // Example: Oct 5, 2025 (change if needed)
+const NAME = "Ali";
+/* ------------------------- */
+
+/* Basic helpers */
+const pages = ["page1","page2","page3","page4","page5","page6","page7"];
+let current = 0;
+function showPage(idx){
+  pages.forEach((id,i)=>{
+    const el = document.getElementById(id);
+    if(i===idx){ el.classList.add('active'); } else { el.classList.remove('active'); }
+  });
+  current = idx;
+  updateProgress(idx);
+}
+function updateProgress(idx){
+  const dots = document.querySelectorAll('.dot');
+  dots.forEach((d,i)=> d.classList.toggle('active', i<=idx));
+}
+
+/* Countdown */
+const countdownText = document.getElementById('countdownText');
+function updateCountdown(){
+  const now = new Date();
+  let diff = targetDate - now;
+  if(diff <= 0){
+    countdownText.textContent = "🎉 It's your day, " + NAME + "!";
+    clearInterval(countTimer);
+  } else {
+    const d = Math.floor(diff/(1000*60*60*24));
+    const h = Math.floor((diff/(1000*60*60)) % 24);
+    const m = Math.floor((diff/(1000*60)) % 60);
+    const s = Math.floor((diff/1000) % 60);
+    countdownText.textContent = `${d}d ${h}h ${m}m ${s}s left`;
+  }
+}
+const countTimer = setInterval(updateCountdown,1000);
+updateCountdown();
+
+/* Header controls */
+document.getElementById('startAdventure').addEventListener('click', ()=> showPage(1));
+document.getElementById('skipToPrank').addEventListener('click', ()=> showPage(1));
+document.getElementById('restartBtn').addEventListener('click', ()=> { location.reload(); });
+const muteBtn = document.getElementById('muteBtn');
+let musicOn = true;
+muteBtn.addEventListener('click', ()=> {
+  musicOn = !musicOn;
+  muteBtn.textContent = musicOn ? "🔊 Music On" : "🔇 Music Off";
+});
+
+/* -------------------------
+  Page 2: Prank messages sequence
+--------------------------*/
+const prankLines = [
+  "Oops! Galat page khul gaya kya? 🤔",
+  "Server error… party cancel? 😱",
+  "Cake out of stock. Birthday postponed! 🍰❌",
+  "Loading infinite candles… please wait… 🕯️🕯️🕯️"
+];
+let prankIndex = 0;
+const prankText = document.getElementById('prankText');
+const prankTitle = document.getElementById('prankTitle');
+function showPrankSequence(){
+  prankIndex = 0;
+  prankText.textContent = prankLines[prankIndex++];
+  prankTitle.textContent = "Hmm... Something's odd 🤨";
+  const iv = setInterval(()=>{
+    if(prankIndex < prankLines.length){
+      prankText.textContent = prankLines[prankIndex++];
+    } else {
+      clearInterval(iv);
+      // final reveal line before continue
+      setTimeout(()=> { prankText.textContent = `Haha! Gotcha 😆 — Let's go, ${NAME}!`; }, 600);
+    }
+  }, 2200);
+}
+document.getElementById('prankContinue').addEventListener('click', ()=> showPage(2)); // proceed to balloon page
+// When page 2 activates, start sequence
+const obs = new MutationObserver(()=> {
+  if(document.getElementById('page2').classList.contains('active')){
+    showPrankSequence();
+  }
+});
+obs.observe(document.getElementById('page2'), { attributes:true, attributeFilter:['class'] });
+
+/* -------------------------
+  Page 3: Balloon pop mini-game
+--------------------------*/
+const balloonArea = document.getElementById('balloonArea');
+const toPopEl = document.getElementById('toPop');
+let score = 0;
+let required = 5;
+
+function randomBetween(a,b){ return Math.random()*(b-a)+a; }
+
+function createBalloons(n){
+  balloonArea.innerHTML = "";
+  for(let i=0;i<n;i++){
+    const b = document.createElement('div');
+    b.className = 'balloon';
+    const left = randomBetween(8,92);
+    const top = randomBetween(40,80);
+    b.style.left = left + '%';
+    b.style.top = top + '%';
+    b.style.background = `linear-gradient(180deg, hsl(${randomBetween(0,360)},80%,70%), hsl(${randomBetween(0,360)},80%,50%))`;
+    // add string
+    const s = document.createElement('div'); s.className = 'string';
+    b.appendChild(s);
+    // float animation
+    const dur = randomBetween(8,16);
+    b.animate([{transform:'translateY(0)'},{transform:'translateY(-38vh)'}], {duration: dur*1000, iterations: Infinity, direction:'alternate', easing:'ease-in-out'});
+    // click to pop
+    b.addEventListener('click', ()=> {
+      if(b.classList.contains('popped')) return;
+      b.classList.add('popped');
+      b.classList.add('pop');
+      playBeep();
+      score++;
+      toPopEl.textContent = Math.max(0, required - score);
+      // small confetti burst
+      spawnMiniConfetti(parseFloat(b.style.left), parseFloat(b.style.top));
+      setTimeout(()=> b.remove(), 450);
+      if(score >= required){
+        setTimeout(()=> showPage(3), 800); // go to fake 404 after small delay
+      }
+    });
+    balloonArea.appendChild(b);
+  }
+}
+
+document.getElementById('resetBalloons').addEventListener('click', ()=> {
+  score = 0; toPopEl.textContent = required;
+  createBalloons(8);
+});
+
+// On entering page3 create balloons
+const obs3 = new MutationObserver(()=> {
+  if(document.getElementById('page3').classList.contains('active')){
+    score = 0; toPopEl.textContent = required; createBalloons(8);
+  }
+});
+obs3.observe(document.getElementById('page3'), { attributes:true, attributeFilter:['class'] });
+
+/* -------------------------
+  Page 4: Fake 404 and reveal
+--------------------------*/
+const fakeHint = document.getElementById('fakeHint');
+const revealBtn = document.getElementById('revealContinue');
+// make hint respond to click or small scroll
+fakeHint.addEventListener('click', ()=> {
+  fakeHint.style.opacity = 0.35;
+  revealBtn.style.display = 'inline-block';
+});
+revealBtn.addEventListener('click', ()=> showPage(4));
+
+/* -------------------------
+  Page 5: Carousel & photo upload
+--------------------------*/
+const slides = document.getElementById('slides');
+const photoInput = document.getElementById('photoInput');
+const prevSlideBtn = document.getElementById('prevSlide');
+const nextSlideBtn = document.getElementById('nextSlide');
+let slideIndex = 0;
+
+function updateSlidesTransform(){ slides.style.transform = `translateX(-${slideIndex*100}%)`; }
+prevSlideBtn.addEventListener('click', ()=> { slideIndex = Math.max(0, slideIndex-1); updateSlidesTransform(); });
+nextSlideBtn.addEventListener('click', ()=> { slideIndex = Math.min(slides.children.length-1, slideIndex+1); updateSlidesTransform(); });
+
+photoInput.addEventListener('change', (e)=>{
+  const files = Array.from(e.target.files).slice(0,6);
+  files.forEach((file, i)=>{
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      // find a slide without photo or append new slide
+      let placeholderSlide = null;
+      for(const s of slides.children){
+        const ph = s.querySelector('.img-placeholder');
+        if(ph && ph.dataset.filled !== "true"){
+          placeholderSlide = s; break;
+        }
+      }
+      if(!placeholderSlide){
+        // create new slide
+        const s = document.createElement('div'); s.className='slide';
+        const ph = document.createElement('div'); ph.className='img-placeholder';
+        s.appendChild(ph);
+        slides.appendChild(s);
+        placeholderSlide = s;
+      }
+      const ph = placeholderSlide.querySelector('.img-placeholder');
+      ph.style.backgroundImage = `url('${ev.target.result}')`;
+      ph.style.backgroundSize = 'cover';
+      ph.style.backgroundPosition = 'center';
+      ph.textContent = '';
+      ph.dataset.filled = "true";
+    };
+    reader.readAsDataURL(file);
+  });
+});
+
+document.getElementById('toPuzzle').addEventListener('click', ()=> showPage(5));
+
+/* -------------------------
+  Page 6: Riddle
+--------------------------*/
+const riddleInput = document.getElementById('riddleInput');
+const riddleFeedback = document.getElementById('riddleFeedback');
+const hintBtn = document.getElementById('hintBtn');
+document.getElementById('checkRiddle').addEventListener('click', ()=>{
+  const ans = (riddleInput.value || '').trim().toLowerCase();
+  if(ans === 'echo' || ans === 'gunj' || ans === 'gunjut' || ans === 'echo.'){
+    riddleFeedback.textContent = "Correct! Good job 😊";
+    riddleFeedback.style.color = "#caffbf";
+    setTimeout(()=> showPage(6), 900);
+  } else {
+    riddleFeedback.textContent = "Try again... (Hint available)";
+    riddleFeedback.style.color = "#ffd6a5";
+  }
+});
+hintBtn.addEventListener('click', ()=> {
+  riddleFeedback.textContent = "Hint: It repeats what you say.";
+  riddleFeedback.style.color = "#ffd6a5";
+});
+
+/* -------------------------
+  Page 7: Final fireworks & save
+--------------------------*/
+const finalCanvas = document.getElementById('finalCanvas');
+const ctx = finalCanvas.getContext('2d');
+function resizeCanvas(){ finalCanvas.width = finalCanvas.clientWidth; finalCanvas.height = finalCanvas.clientHeight; }
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+document.getElementById('celebrateAgain').addEventListener('click', ()=> {
+  // small fireworks again
+  launchFireworks(8);
+});
+document.getElementById('downloadCard').addEventListener('click', ()=> {
+  // create a simple image greeting from canvas snapshot + text overlay
+  const tmpC = document.createElement('canvas'); tmpC.width = 1200; tmpC.height = 675;
+  const tctx = tmpC.getContext('2d');
+  // gradient bg
+  const g = tctx.createLinearGradient(0,0,tmpC.width,tmpC.height);
+  g.addColorStop(0,'#020024'); g.addColorStop(1,'#2a5298');
+  tctx.fillStyle = g; tctx.fillRect(0,0,tmpC.width,tmpC.height);
+  tctx.fillStyle = "#fff"; tctx.font = "bold 48px sans-serif";
+  tctx.fillText(`Happy Birthday, ${NAME}!`, 60, 120);
+  tctx.font = "28px sans-serif";
+  tctx.fillText("Wishing you love, success & joy 🎉", 60, 170);
+  // export
+  const url = tmpC.toDataURL('image/png');
+  const a = document.createElement('a');
+  a.href = url; a.download = `Happy_Birthday_${NAME}.png`; a.click();
+});
+
+/* small confetti function */
+function spawnMiniConfetti(leftPercent, topPercent){
+  // create small colored dots near clicked spot for brief time
+  const area = balloonArea.getBoundingClientRect();
+  const baseX = area.left + (leftPercent/100) * area.width;
+  const baseY = area.top + (topPercent/100) * area.height;
+  for(let i=0;i<14;i++){
+    const el = document.createElement('div');
+    el.style.position='fixed';
+    el.style.left = baseX + 'px';
+    el.style.top = baseY + 'px';
+    el.style.width = '8px'; el.style.height='8px'; el.style.borderRadius='3px';
+    el.style.background = `hsl(${Math.random()*360},80%,60%)`;
+    el.style.zIndex = 9999;
+    document.body.appendChild(el);
+    const ang = Math.random()*Math.PI*2;
+    const dist = Math.random()*80+10;
+    const nx = baseX + Math.cos(ang)*dist;
+    const ny = baseY + Math.sin(ang)*dist;
+    el.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${nx-baseX}px,${ny-baseY}px)`, opacity:0}], {duration:600+Math.random()*500, easing:'cubic-bezier(.17,.67,.83,.67)'});
+    setTimeout(()=> el.remove(), 1200);
+  }
+}
+
+/* fireworks on final page */
+function launchFireworks(count=12){
+  const W = finalCanvas.width; const H = finalCanvas.height;
+  const particles = [];
+  for(let i=0;i<count;i++){
+    const cx = Math.random()*W;
+    const cy = Math.random()*H*0.6 + H*0.1;
+    const hue = Math.random()*360;
+    for(let p=0;p<60;p++){
+      particles.push({
+        x:cx, y:cy,
+        vx: (Math.random()-0.5)*6,
+        vy: (Math.random()-0.8)*6 - 2,
+        life: 40 + Math.random()*40,
+        color: `hsl(${hue + Math.random()*40 -20}, 90%, 60%)`,
+        size: 1.5 + Math.random()*2
+      });
+    }
+  }
+  let frame=0;
+  const anim = setInterval(()=> {
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    ctx.fillRect(0,0,finalCanvas.width, finalCanvas.height);
+    for(let i=particles.length-1;i>=0;i--){
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.08;
+      p.life--;
+      ctx.globalAlpha = Math.max(0, p.life/80);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+      ctx.fill();
+      if(p.life<=0){ particles.splice(i,1); }
+    }
+    ctx.globalAlpha = 1;
+    frame++;
+    if(particles.length===0){ clearInterval(anim); }
+  }, 30);
+}
+
+/* detect when final page active to launch fireworks */
+const obsFinal = new MutationObserver(()=> {
+  if(document.getElementById('page7').classList.contains('active')){
+    launchFireworks(22);
+  }
+});
+obsFinal.observe(document.getElementById('page7'), { attributes:true, attributeFilter:['class']});
+
+/* -------------------------
+  Small audio beep using WebAudio
+--------------------------*/
+let audioCtx = null;
+function playBeep(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = 'sine';
+  o.frequency.value = 650 + Math.random()*200;
+  g.gain.value = 0.06;
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start();
+  o.stop(audioCtx.currentTime + 0.06);
+}
+
+/* -------------------------
+  Navigation mapping (page indexes)
+   page1 -> page2 -> page3 -> page4 -> page5 -> page6 -> page7
+   indexes: 0..6
+--------------------------*/
+document.getElementById('prankContinue').addEventListener('click', ()=> showPage(2));
+document.getElementById('revealContinue').addEventListener('click', ()=> showPage(4));
+document.getElementById('toPuzzle').addEventListener('click', ()=> showPage(5));
+document.getElementById('nextSlide').addEventListener('click', ()=> { slideIndex = Math.min(slideIndex+1, slides.children.length-1); updateSlidesTransform(); });
+document.getElementById('prevSlide').addEventListener('click', ()=> { slideIndex = Math.max(slideIndex-1, 0); updateSlidesTransform(); });
+
+/* connect sequence properly:
+  page2 (index 1) => user clicks 'prankContinue' to go to page3 (index2)
+  After balloon pop complete -> showPage(3) (index3) fake404
+  After revealContinue -> showPage(4) (index4) carousel -> Done -> showPage(5) puzzle -> on correct -> showPage(6) final
+*/
+document.getElementById('prankContinue').addEventListener('click', ()=> showPage(2));
+document.getElementById('prankContinue').addEventListener('click', ()=> {
+  // slight delay to let user see the "gotcha" then show balloon page
+  setTimeout(()=> showPage(2), 400);
+});
+/* map indices: page2 element has index 1, but we want next to be page3 (index2), etc.*/
+document.getElementById('prankContinue').addEventListener('click', ()=> {
+  setTimeout(()=> showPage(2), 300);
+});
+/* But actual flow buttons below: */
+document.getElementById('revealContinue').addEventListener('click', ()=> { showPage(3); }); // reveal -> carousel after fake 404
+// The carousel's Done button already navigates to puzzle (page6 index 5) earlier
+// The riddle check shows final page on success
+
+/* Ensure initial focus and small accessibility niceties */
+document.addEventListener('keydown', (e)=> {
+  if(e.key === 'ArrowRight'){
+    if(current < pages.length-1) showPage(current+1);
+  } else if(e.key === 'ArrowLeft'){
+    if(current > 0) showPage(current-1);
+  }
+});
+
+/* Small startup: change some labels to include name */
+document.querySelectorAll('h1.title, .wish').forEach(el=>{
+  el.innerHTML = el.innerHTML.replace('Ali', NAME);
+});
+document.title = `Happy Birthday ${NAME}! — Adventure`;
+
+/* Quick auto start path: when user clicks "Start the Adventure", we go to page2 (prank),
+   after prank's small sequence user clicks continue to go to balloon game (page3)
+   and then flow continues. For convenience, link these properly: */
+document.getElementById('startAdventure').addEventListener('click', ()=> {
+  showPage(1); // index1 is page2 actually because pages array maps ids; showPage(1)
+  // start prank sequence shown by observer
+});
+
+/* Small safety: make sure pages array mapping aligns with ids order.
+   Our pages[] earlier corresponds to ids order: page1..page7 and showPage uses that index.
+   We'll adjust some event uses to explicit indices when needed.
+*/
+
+/* Fix event mapping properly */
+document.getElementById('startAdventure').addEventListener('click', ()=> showPage(1));
+document.getElementById('prankContinue').addEventListener('click', ()=> {
+  // After prank "continue" go to balloon game (page3 index 2)
+  showPage(2);
+});
+revealBtn.addEventListener('click', ()=> {
+  // after pressing reveal go to carousel (page5 index 4)
+  showPage(4);
+});
+document.getElementById('toPuzzle').addEventListener('click', ()=> {
+  // show puzzle (page6 index 5)
+  showPage(5);
+});
+document.getElementById('checkRiddle').addEventListener('click', ()=> {
+  // if correct inside handler shows page7 (index6) already
+});
+/* When correct riddle we show page7 in handler earlier: showPage(6) */
+</script>
+</body>
+</html>
